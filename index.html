@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nodus: this window is a sundial</title>
+    <meta
+      name="description"
+      content="The browser window shows the time by the sun of your town. Turn the wall to face your way and take the drawing of the one sundial that is right there, in millimetres."
+    />
+    <meta name="theme-color" content="#ffd9af" />
+    <link rel="canonical" href="https://vovaddk.github.io/nodus/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://vovaddk.github.io/nodus/" />
+    <meta property="og:title" content="This window is a sundial" />
+    <meta
+      property="og:description"
+      content="It shows the time by the sun of your town. Take the drawing of the one that is right for your wall."
+    />
+    <meta property="og:image" content="https://vovaddk.github.io/nodus/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="An apricot wall with hour numerals at its edges and the long shadow of a rod"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Nodus",
+        "url": "https://vovaddk.github.io/nodus/"
+      }
+    </script>
+    <link rel="stylesheet" href="/src/style/main.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#rod">Skip the dial</a>
+
+    <div class="dial" id="dial">
+      <svg id="back" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+        <g class="waiting" data-out="waiting"></g>
+        <path id="grip" d="" />
+      </svg>
+      <div class="tag" data-out="tag" aria-hidden="true"></div>
+    </div>
+
+    <main id="main">
+      <header class="first" id="top">
+        <div class="lines" id="lines">
+          <h1>This window is a sundial.</h1>
+          <p>
+            <span data-out="when">Without a script it always shows half past two in May, in</span>
+            <label class="unseen" for="town">Town</label
+            ><select id="town" autocomplete="off" data-out="towns"></select>
+          </p>
+          <p id="next" data-out="next" hidden></p>
+          <p id="to-now" hidden><button type="button">Back to now</button></p>
+          <p><a href="#take">Yours can hang on a wall.</a></p>
+        </div>
+        <p class="unseen">
+          <label for="time">Time of day; the shadow follows</label>
+          <input
+            id="time"
+            type="range"
+            min="0"
+            max="1439"
+            step="5"
+            value="870"
+            autocomplete="off"
+          />
+        </p>
+        <p class="unseen" id="said" role="status"></p>
+      </header>
+
+      <section id="rod" tabindex="-1" aria-labelledby="rod-title">
+        <svg class="side" viewBox="0 0 1000 520" aria-hidden="true" data-out="side"></svg>
+        <p class="angle" aria-hidden="true" data-out="rod-angle"></p>
+        <div class="say">
+          <h2 id="rod-title">The rod lies along the axis of the Earth.</h2>
+          <p data-out="rod-text"></p>
+          <p><button type="button" id="play-day">Let a day run</button></p>
+          <p class="small">
+            <span data-out="rod-place"></span>.
+            <button type="button" id="locate">Use the place of this device</button>
+            <span id="locate-said" role="status"></span>
+          </p>
+        </div>
+      </section>
+
+      <section id="turn" tabindex="-1" aria-labelledby="turn-title">
+        <h2 id="turn-title">Which way does your wall look?</h2>
+        <div class="field wide sky">
+          <label for="wall">Direction from true north</label>
+          <output for="wall"
+            ><span id="word" data-out="word"></span>, <span data-out="wall-out"></span
+          ></output>
+          <div class="chart" aria-hidden="true">
+            <svg viewBox="0 0 1000 300" preserveAspectRatio="none" data-out="sky"></svg>
+            <p class="names" data-out="sky-names"></p>
+          </div>
+          <input id="wall" type="range" min="0" max="360" step="1" value="180" autocomplete="off" />
+          <p class="points" aria-hidden="true" data-out="sky-points"></p>
+        </div>
+        <p class="small key">
+          The level line is the horizon. The curves are the way of the sun in June, in March or
+          September, and in December, thick where it touches this wall.
+        </p>
+        <div class="pair">
+          <p data-out="turn-hours"></p>
+          <p data-out="turn-measure"></p>
+        </div>
+        <div class="field short">
+          <label for="lean">Leaning</label>
+          <output for="lean" id="lean-out" data-out="lean-out"></output>
+          <input id="lean" type="range" min="-30" max="30" step="1" value="0" autocomplete="off" />
+        </div>
+      </section>
+
+      <section id="watch" tabindex="-1" aria-labelledby="watch-title">
+        <h2 id="watch-title">Your watch will disagree.</h2>
+        <dl class="sum">
+          <div>
+            <dt>The shadow stands on 12</dt>
+            <dd>12:00:00</dd>
+          </div>
+          <div>
+            <dt data-out="sum-place-why"></dt>
+            <dd data-out="sum-place"></dd>
+          </div>
+          <div>
+            <dt data-out="sum-date-why"></dt>
+            <dd data-out="sum-date"></dd>
+          </div>
+          <div>
+            <dt data-out="sum-summer-why"></dt>
+            <dd data-out="sum-summer"></dd>
+          </div>
+          <div class="total">
+            <dt>Your watch says</dt>
+            <dd data-out="sum-total"></dd>
+          </div>
+        </dl>
+        <div class="year-line">
+          <div class="chart">
+            <svg
+              viewBox="0 0 1000 350"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              data-out="eq-art"
+            ></svg>
+            <div aria-hidden="true" data-out="eq-mark"></div>
+          </div>
+          <p class="months" aria-hidden="true">
+            <span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span
+            ><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span>
+          </p>
+          <div class="field wide">
+            <label for="day">Day of the year</label>
+            <output for="day" id="day-out" data-out="day-out"></output>
+            <input
+              id="day"
+              type="range"
+              min="1"
+              max="365"
+              step="1"
+              value="132"
+              autocomplete="off"
+            />
+          </div>
+        </div>
+        <div class="say">
+          <p>
+            The Earth goes faster round the sun in January than in July, and its axis is tilted. So
+            the days by the sun are not all equally long. <span data-out="eq-text"></span>
+          </p>
+          <p><button type="button" id="play-year">Let the year run</button></p>
+          <details>
+            <summary>The curve as a table</summary>
+            <div class="scroll" tabindex="0" role="region" aria-label="Equation of time">
+              <table>
+                <caption>
+                  How far the dial runs ahead of an even clock
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Month</th>
+                    <th scope="col">1st</th>
+                    <th scope="col">11th</th>
+                    <th scope="col">21st</th>
+                  </tr>
+                </thead>
+                <tbody data-out="eq-rows"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="year" tabindex="-1" aria-labelledby="year-title">
+        <h2 class="unseen" id="year-title">The sun through the year</h2>
+        <p class="loud" data-out="year-text"></p>
+        <div class="chart carpet">
+          <svg
+            viewBox="0 0 1095 480"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            data-out="year-art"
+          ></svg>
+          <div aria-hidden="true" data-out="year-mark"></div>
+          <p class="clock" aria-hidden="true">
+            <span>06:00</span><span>12:00</span><span>18:00</span>
+          </p>
+        </div>
+        <p class="months" aria-hidden="true">
+          <span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span
+          ><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span>
+        </p>
+        <div class="say">
+          <p data-out="year-advice"></p>
+          <p class="small">
+            Each column is a day, midnight at the top and at the foot. Light is sun on this wall,
+            shade is daylight without it. Trees, roofs and clouds are not counted.
+          </p>
+          <details>
+            <summary>The year as a table</summary>
+            <div class="scroll" tabindex="0" role="region" aria-label="Sun on the wall by month">
+              <table>
+                <caption>
+                  Sun on this wall under a clear sky
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Month</th>
+                    <th scope="col">A day, on average</th>
+                    <th scope="col">On the 15th, by the clock</th>
+                  </tr>
+                </thead>
+                <tbody data-out="year-rows"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="take" tabindex="-1" aria-labelledby="take-title">
+        <h2 id="take-title">The dial for your wall</h2>
+        <div class="bench">
+          <fieldset class="pick" id="finish">
+            <legend>Finish</legend>
+            <label>
+              <input type="radio" name="finish" value="painted" autocomplete="off" checked />
+              <span class="sample painted" aria-hidden="true">12</span>
+              Painted plaster
+            </label>
+            <label>
+              <input type="radio" name="finish" value="slate" autocomplete="off" />
+              <span class="sample slate" aria-hidden="true"
+                ><img
+                  src="/src/art/slate.jpg"
+                  width="640"
+                  height="640"
+                  loading="lazy"
+                  alt=""
+                />12</span
+              >
+              Cut slate
+            </label>
+            <label>
+              <input type="radio" name="finish" value="metal" autocomplete="off" />
+              <span class="sample metal" aria-hidden="true"
+                ><img
+                  src="/src/art/metal.jpg"
+                  width="640"
+                  height="640"
+                  loading="lazy"
+                  alt=""
+                />12</span
+              >
+              Cut metal
+            </label>
+          </fieldset>
+          <figure>
+            <div class="hung">
+              <svg
+                class="plate"
+                viewBox="0 0 1000 1000"
+                role="img"
+                aria-label="The dial for your wall"
+                data-out="plate"
+              ></svg>
+              <label class="unseen" for="motto">Words on the dial</label>
+              <input
+                id="motto"
+                type="text"
+                maxlength="40"
+                placeholder="Your words here"
+                autocomplete="off"
+              />
+            </div>
+            <figcaption aria-hidden="true" data-out="plate-size"></figcaption>
+          </figure>
+          <fieldset class="pick" id="hours-kind">
+            <legend>Hours</legend>
+            <label>
+              <input type="radio" name="hours-kind" value="solar" autocomplete="off" checked />
+              <svg
+                class="piece"
+                viewBox="0 0 100 100"
+                aria-hidden="true"
+                data-out="piece-solar"
+              ></svg>
+              Sun time
+            </label>
+            <label>
+              <input type="radio" name="hours-kind" value="clock" autocomplete="off" />
+              <svg
+                class="piece"
+                viewBox="0 0 100 100"
+                aria-hidden="true"
+                data-out="piece-clock"
+              ></svg>
+              Clock time
+            </label>
+          </fieldset>
+        </div>
+        <div class="order">
+          <div class="field wide">
+            <label for="size">Width of the dial</label>
+            <output for="size" data-out="size-out"></output>
+            <input
+              id="size"
+              type="range"
+              min="300"
+              max="2400"
+              step="50"
+              value="900"
+              autocomplete="off"
+            />
+          </div>
+          <p class="gets">
+            <button type="button" id="take-plate">Take the drawing</button>
+            <button type="button" id="take-rod">Take the rod</button>
+          </p>
+          <p data-out="take-note"></p>
+          <p class="small">
+            <button type="button" id="copy-text">Copy the measurements</button>
+            <button type="button" id="copy-link">Copy the address of this dial</button>
+            <span id="take-said" role="status"></span>
+          </p>
+        </div>
+      </section>
+
+      <section id="night" tabindex="-1" aria-labelledby="night-title">
+        <div class="say" id="night-words">
+          <h2 id="night-title">Night.</h2>
+          <p data-out="night-text"></p>
+          <p class="small">
+            Nodus is an invented studio, made to show work. The sun is real: its position follows
+            Jean Meeus, the towns come from GeoNames. The
+            <a href="https://github.com/vovaddk/nodus">source and the tests</a> are on GitHub.
+          </p>
+          <p class="small"><a href="#top">Back to the first shadow</a></p>
+        </div>
+      </section>
+    </main>
+
+    <div class="mist" aria-hidden="true"></div>
+    <svg
+      class="light"
+      id="light"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      data-out="shadow"
+    ></svg>
+    <div class="dial front">
+      <svg id="front" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+        <g data-out="ticks"></g>
+        <g id="rod-art" data-out="rod"></g>
+      </svg>
+      <nav aria-label="Hours of the day, as places on this page">
+        <ol id="hours" data-out="hours"></ol>
+      </nav>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+.env*
+
+# Notes and pictures from the design work
+/.impeccable/
+/PRODUCT.md

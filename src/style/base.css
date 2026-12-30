@@ -1,0 +1,152 @@
+@font-face {
+  font-family: Jost;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/jost/files/jost-latin-wght-normal.woff2') format('woff2');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Jost;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/jost/files/jost-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-02BA, U+1E00-1EFF;
+}
+
+/* Registered, so that the change from day to night can pass slowly. */
+@property --wall {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffd9af;
+}
+@property --ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1c1f4e;
+}
+
+:root {
+  --shade: #e0aa86;
+  /* The same sizes as in rim.ts, for the time before the script and for pages without it. */
+  --numeral: clamp(23px, min(100vw, 160vh) * 0.036, 62px);
+  --rim: calc(var(--numeral) * 3.2);
+  --margin: var(--rim);
+  --figure: calc(var(--numeral) * 0.94);
+  color-scheme: light;
+  background: var(--wall);
+  color: var(--ink);
+  font:
+    400 1.125rem/1.5 Jost,
+    'Century Gothic',
+    Futura,
+    sans-serif;
+  accent-color: var(--ink);
+  caret-color: var(--ink);
+  scrollbar-color: color-mix(in srgb, var(--ink) 55%, var(--wall)) var(--wall);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@media (max-width: 47.4rem) {
+  :root {
+    --margin: 29px;
+  }
+}
+:root.night {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p,
+ol,
+ul,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+ol {
+  list-style: none;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--wall);
+}
+
+a,
+.link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+}
+a:hover,
+button:hover {
+  text-decoration-thickness: 3px;
+}
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  text-decoration: underline 1.5px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 5px;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  top: 0;
+  translate: -50% -110%;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--wall);
+}
+.skip:focus {
+  translate: -50% 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    scroll-behavior: smooth;
+    transition:
+      --wall 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+      --ink 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
