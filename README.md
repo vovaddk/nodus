@@ -4,6 +4,8 @@ A landing page where the browser window is a sundial. The rod stands at the edge
 
 Nodus is an invented studio. The sun, the dial and the drawings are real.
 
+**Live:** https://vovaddk.github.io/nodus/
+
 ![The first window by day: an apricot wall, hour numerals at the edges, a long shadow](docs/day.png)
 
 ![The same window at night: a dotted outline marks where the next shadow will fall](docs/night.png)
