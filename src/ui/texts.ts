@@ -113,7 +113,7 @@ const hoursText = (h: number) => {
   const m = Math.round(h * 60);
   if (m === 0) return 'no sun';
   const [a, b] = [Math.floor(m / 60), m % 60];
-  return `${a ? `${a} h` : ''}${a && b ? ' ' : ''}${b ? `${b} min` : ''}`;
+  return [a && `${a}\u00a0h`, b && `${b}\u00a0min`].filter(Boolean).join('\u00a0');
 };
 
 const list = (items: readonly string[]) =>
@@ -142,7 +142,7 @@ function yearText(v: View, y: YearOfSun): Outputs {
   return {
     'year-text': text,
     'year-advice': adviceText(verdict(y), y, v),
-    'year-art': carpetArt(y),
+    'year-art': carpetArt(y, v.place.zone),
     'year-rows': rows,
   };
 }

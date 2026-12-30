@@ -21,7 +21,7 @@ Nodus is an invented studio. The sun, the dial and the drawings are real.
 - See how many hours of sun the wall gets, for every day of the year.
 - Take two SVG files at true size: the dial (layers for cutting, engraving, the slot and the fixing holes) and the rod.
 
-The scroll is a day. It starts at the moment in the first window, goes through the morning and the afternoon, and ends at night. The numerals of the dial are the navigation: each one leads to the part of the page where the shadow stands on that hour.
+The scroll is a day. It starts at the moment in the first window, swings to the morning, goes on through the afternoon, and ends at night. The numerals of the dial are the navigation: each one leads to the part of the page where the shadow stands on that hour.
 
 Everything you choose is in the address, so a link opens the same dial. Nothing is sent anywhere.
 
@@ -61,7 +61,7 @@ The first window needs 16 kB of JavaScript (gzip). The rest, 73 kB with [GSAP](h
 
 ## Tested and not tested
 
-Tested: 264 unit tests, and 64 browser tests in Chromium at desktop and phone size. They cover dragging, the keyboard, the address, the files, reduced motion, no JavaScript, four widths from 320 pixels, and axe on every part of the page by day and at night.
+Tested: 264 unit tests, and 74 browser tests in Chromium at desktop and phone size. They cover dragging, the keyboard, the address, the files, reduced motion, no JavaScript, four widths from 320 pixels, and axe on every part of the page by day and at night.
 
 Not tested: Safari and Firefox, real phones, a real screen reader, and a real workshop. Nobody has cut a dial from these files yet, so check the drawing on paper first.
 

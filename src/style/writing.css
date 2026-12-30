@@ -6,10 +6,10 @@ main section > * {
   pointer-events: auto;
 }
 
-/* Writing keeps inside the ring of numerals. Between two pieces of it the wall stays empty. */
+/* Writing keeps inside the ring of numerals. The gap is short enough never to leave the wall empty. */
 section {
   position: relative;
-  padding: 0 calc(var(--margin) + 1.5rem) 70vh;
+  padding: 0 calc(var(--margin) + 1.5rem) 34vh;
   outline: none;
 }
 h2 {
@@ -36,7 +36,7 @@ section .small {
 
 /* How the rod stands: a drawing as large as the wall, the words far away from it. */
 #rod {
-  padding-top: 30vh;
+  padding-top: 10vh;
   overflow-x: clip;
 }
 .side {
@@ -66,14 +66,14 @@ section .small {
 section .angle {
   position: absolute;
   left: 50%;
-  top: calc(30vh + 6vw);
+  top: calc(10vh + 6vw);
   font-size: clamp(2.5rem, 8.5vw, 8rem);
   font-weight: 200;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 #rod .say {
-  margin: 16vh 0 0 auto;
+  margin: 7vh 0 0 auto;
 }
 
 /* The slider is the horizon: the ways of the sun stand on its line. */
@@ -130,6 +130,9 @@ section .points {
 .points span:last-child {
   justify-content: end;
 }
+#turn h2 {
+  max-width: 11em;
+}
 #turn .key {
   max-width: 27em;
   margin-top: 1.5rem;
@@ -137,7 +140,7 @@ section .points {
 .pair {
   display: grid;
   grid-template-columns: minmax(0, 18em) minmax(0, 27em);
-  justify-content: end;
+  justify-content: space-between;
   gap: 2rem 4rem;
   margin-top: 5rem;
 }
@@ -205,9 +208,10 @@ input[type='range']:hover::-moz-range-thumb {
 }
 .sum > div {
   display: grid;
-  grid-template-columns: minmax(0, 19rem) 7.2em;
+  /* Narrower than half the window: the noon shadow falls down its middle. */
+  grid-template-columns: minmax(0, var(--why, 13.5vw)) 6em;
   align-items: baseline;
-  gap: 2rem;
+  gap: 1.5rem;
   font-size: clamp(1.5rem, 3.3vw, 3.125rem);
   line-height: 1.24;
   font-weight: 300;
@@ -217,6 +221,7 @@ input[type='range']:hover::-moz-range-thumb {
   font-weight: 400;
   line-height: 1.35;
   text-align: right;
+  text-wrap: balance;
 }
 .sum dd {
   text-align: right;
@@ -229,7 +234,7 @@ input[type='range']:hover::-moz-range-thumb {
   border-top: 2px solid;
 }
 .year-line {
-  margin-top: 26vh;
+  margin-top: 14vh;
 }
 .chart {
   position: relative;
@@ -277,7 +282,8 @@ section .months {
 
 /* A sentence that has to be said loudly. */
 section .loud {
-  font-size: clamp(1.75rem, 5vw, 4.75rem);
+  max-width: 11.5em;
+  font-size: clamp(1.75rem, 3.5vw, 4rem);
   font-weight: 500;
   line-height: 1.08;
   letter-spacing: -0.015em;
@@ -285,7 +291,7 @@ section .loud {
 }
 .carpet {
   height: clamp(15rem, 34vw, 32rem);
-  margin-top: 14vh;
+  margin-top: 9vh;
 }
 .s-night {
   fill: none;
@@ -321,7 +327,7 @@ section .loud {
   top: 75%;
 }
 #year .say {
-  margin: 4rem 0 0 auto;
+  margin-top: 4rem;
 }
 #year .say > p:first-child {
   font-size: 1.5rem;
@@ -361,7 +367,10 @@ thead th {
   font-weight: 600;
 }
 
-/* The finished dial hangs on the wall. */
+/* The finished dial hangs on the wall. Below it the page is already at dusk, with room of its own. */
+#take {
+  padding-bottom: 6vh;
+}
 #take h2 {
   text-align: center;
 }
@@ -369,7 +378,7 @@ thead th {
   display: grid;
   grid-template-columns: 1fr min(76vh, 46rem, 100% - 23rem) 1fr;
   align-items: center;
-  margin-top: 9vh;
+  margin-top: 6vh;
 }
 figure {
   margin: 0;
@@ -570,7 +579,7 @@ figcaption::after {
 .order {
   display: grid;
   gap: 2rem;
-  margin-top: 16vh;
+  margin-top: 9vh;
 }
 .order > p:not(.gets) {
   max-width: 34em;
@@ -608,14 +617,23 @@ figcaption::after {
 #night {
   display: flex;
   align-items: end;
-  min-height: 130vh;
-  padding-bottom: calc(var(--margin) + 5vh);
+  min-height: 100svh;
+  padding-bottom: max(var(--margin) + 5vh, var(--margin) * 1.5 + 1rem);
 }
 #night .say {
   max-width: 25em;
 }
+@media (min-width: 47.4375rem) {
+  .shadow-left #night .say {
+    max-width: calc(44vw - var(--margin) - 1.5rem);
+    margin-left: auto;
+  }
+}
 
 @media (max-width: 70rem) {
+  .sum {
+    --why: 15rem;
+  }
   .bench {
     grid-template-columns: minmax(0, min(76vh, 46rem));
     justify-content: center;
@@ -635,10 +653,10 @@ figcaption::after {
 @media (max-width: 47.4rem) {
   section {
     padding-inline: calc(var(--margin) + 0.6rem);
-    padding-bottom: 48vh;
+    padding-bottom: 28vh;
   }
   #rod {
-    padding-top: 14vh;
+    padding-top: 8vh;
   }
   .side {
     width: 135%;

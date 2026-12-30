@@ -1,6 +1,7 @@
 /**
- * The day that passes while the page is scrolled. It begins with the moment in the first window,
- * runs forward, through the night if need be, to the morning, and ends in the dark.
+ * The day that passes while the page is scrolled. It begins with the moment in the first window.
+ * By day the shadow swings back to the morning; after sunset time runs on through the night to it.
+ * The page ends in the dark.
  */
 import type { LitDay } from './exposure.ts';
 
@@ -27,7 +28,7 @@ function times(daylight: LitDay['daylight'], start: number) {
       ? daylight
       : { from: 360, to: 1080 };
   const at = (i: number) => from + (to - from) * (BEGINS[i] ?? 0);
-  const night = at(0) >= start ? 0 : 1440;
+  const night = start <= to ? 0 : 1440;
   return [start, ...BEGINS.map((_, i) => at(i) + night)];
 }
 

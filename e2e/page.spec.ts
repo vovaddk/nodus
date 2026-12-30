@@ -30,7 +30,7 @@ test.describe('the day in the scroll', () => {
     await expect(page.locator('html')).toHaveClass(/night/);
     await expect(page.locator('#light path')).toHaveCount(0);
     await expect(page.locator('[data-out="night-text"]')).toHaveText(
-      'The dial has nothing to say until 07:55.',
+      'The dial has nothing to say until 07:54.',
     );
     // The chosen moment is still the same.
     expect(page.url()).toContain(DAY);
@@ -52,6 +52,49 @@ test.describe('the day in the scroll', () => {
         return Math.abs(middle - page.viewportSize()!.width / 2);
       })
       .toBeLessThan(3);
+  });
+
+  test('stays light on the way from the day to the first part', async ({ page }) => {
+    await open(page);
+    const dark = await page.evaluate(async () => {
+      const end = document.getElementById('rod')!.getBoundingClientRect().top;
+      let nights = 0;
+      for (let y = 0; y <= end; y += end / 40) {
+        scrollTo({ top: y, behavior: 'instant' });
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        if (document.documentElement.classList.contains('night')) nights++;
+      }
+      return nights;
+    });
+    expect(dark).toBe(0);
+  });
+
+  test('has something to read at every hour', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    const hours = await page
+      .locator('#hours a')
+      .evaluateAll((all) => all.map((a) => (a as HTMLElement).dataset.hour!));
+    expect(hours.length).toBeGreaterThan(6);
+    for (const hour of hours) {
+      await page.locator(`#hours a[data-hour="${hour}"]`).click();
+      await expect
+        .poll(
+          () =>
+            page.evaluate(
+              () =>
+                [...document.querySelectorAll('main :is(h2, p, dt, label, legend, .chart, .side)')]
+                  .map((el) => el.getBoundingClientRect())
+                  .filter(
+                    (r) =>
+                      r.width > 2 && r.bottom > innerHeight * 0.15 && r.top < innerHeight * 0.7,
+                  ).length,
+            ),
+          { message: `at ${hour}` },
+        )
+        .toBeGreaterThan(0);
+    }
   });
 
   test('stands still for those who want no motion, until the night', async ({ page }) => {

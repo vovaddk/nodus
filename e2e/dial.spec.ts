@@ -116,6 +116,30 @@ test.describe('the first window', () => {
 });
 
 test.describe('without the sun', () => {
+  for (const [width, height] of [
+    [320, 568],
+    [390, 660],
+    [1440, 900],
+  ] as const)
+    test(`keeps the words clear of the numerals at ${width} by ${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await open(page, NIGHT);
+      const met = await page.evaluate(() => {
+        const words = [...document.querySelectorAll('#lines > :not([hidden])')];
+        return [...document.querySelectorAll('#hours a')].filter((a) => {
+          const n = a.getBoundingClientRect();
+          return words.some((el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            return [...range.getClientRects()].some(
+              (w) => w.left < n.right && w.right > n.left && w.top < n.bottom && w.bottom > n.top,
+            );
+          });
+        }).length;
+      });
+      expect(met).toBe(0);
+    });
+
   test('says when the next shadow comes and marks its place', async ({ page }) => {
     await open(page, NIGHT);
     await expect(page.locator('html')).toHaveClass(/night/);

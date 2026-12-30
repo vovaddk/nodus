@@ -191,24 +191,35 @@ describe('a wall that is measured wrongly', () => {
 
 describe('the day in the scroll', () => {
   const daylight = { from: 300, to: 1260 };
-  const parts = [-1, ...SECTIONS.keys()];
 
-  it.each([0, 300, 700, 1200, 1439])('only goes forward from minute %d, without steps', (start) => {
-    let last = start;
-    for (const section of parts) {
-      for (const read of [0, 0.25, 0.5, 0.75, 1]) {
-        const m = scrollMinutes(daylight, start, { section, read });
-        expect(m).toBeGreaterThanOrEqual(last);
-        last = m;
-      }
-      if (section >= 0)
+  it.each([0, 300, 700, 1200, 1439])(
+    'goes to the morning from minute %d, then forward',
+    (start) => {
+      // By day the shadow swings back, so the page does not turn dark on the way.
+      const swing = [0, 0.25, 0.5, 0.75, 1].map((read) =>
+        scrollMinutes(daylight, start, { section: -1, read }),
+      );
+      if (start >= daylight.from && start <= daylight.to)
+        for (const m of swing) {
+          expect(m).toBeGreaterThanOrEqual(daylight.from);
+          expect(m).toBeLessThanOrEqual(daylight.to);
+        }
+      else expect(swing).toEqual(swing.toSorted((a, b) => a - b));
+      let last = swing.at(-1)!;
+      for (const section of SECTIONS.keys()) {
+        for (const read of [0, 0.25, 0.5, 0.75, 1]) {
+          const m = scrollMinutes(daylight, start, { section, read });
+          expect(m).toBeGreaterThanOrEqual(last);
+          last = m;
+        }
         expect(scrollMinutes(daylight, start, { section, read: 0 })).toBe(
           scrollMinutes(daylight, start, { section: section - 1, read: 1 }),
         );
-    }
-    expect(last).toBeGreaterThan(daylight.to);
-    expect(last - start).toBeLessThan(2880);
-  });
+      }
+      expect(last).toBeGreaterThan(daylight.to);
+      expect(last - start).toBeLessThan(2880);
+    },
+  );
 
   it('stays at the first moment at the top, and copes without a sunrise', () => {
     expect(scrollMinutes(daylight, 777, { section: -1, read: 0.1 })).toBe(777);

@@ -36,7 +36,7 @@ import {
 } from '../draw/wall.ts';
 import { n } from '../draw/svg.ts';
 import { announcer, byId, reducedMotion, write } from './dom.ts';
-import { dayWord, nextText, sunTime, whenText } from './hero-text.ts';
+import { nextText, sunTime, whenText } from './hero-text.ts';
 import { NAMES } from './names.ts';
 import { shadowAfterNight } from './after-night.ts';
 import { rimFor } from './rim.ts';
@@ -98,7 +98,7 @@ function draw(): void {
   // The same in the first window, so that the page keeps its height when the writing begins.
   root.style.setProperty('--margin', `${rimFor(width, height, true).inner}px`);
   root.classList.toggle('night', tone.night);
-  root.classList.toggle('reading', !inFirstWindow() && !asleep);
+  root.classList.toggle('reading', !inFirstWindow());
 
   const hours = hoursOfDay(windowHours(d, v.arcs, rim), plane, sun.declination);
   const start = v.civil.minutes;
@@ -110,6 +110,7 @@ function draw(): void {
     waiting = windowShadow(d, sunVector(plane, s.declination, s.hourAngle));
   }
   const mark = shadow ?? waiting;
+  if (mark && (inFirstWindow() || asleep)) keepInLight(mark.to[0] < mark.from[0]);
   let crowded = false;
   if (inFirstWindow()) {
     const { offsetLeft: left, offsetTop: top, offsetWidth: w, offsetHeight: h } = lines;
@@ -145,7 +146,7 @@ function draw(): void {
   let said = sunTime(solarMinutes(utc, v.place.longitude));
   if (!shadow && next) {
     const c = toCivil(next.clear, v.place.zone);
-    said = `${dayWord(c, v.civil)}, ${formatMinutes(c.minutes)}`;
+    said = `at ${formatMinutes(c.minutes)} it lies here`;
   }
   const spot =
     mark && inFirstWindow()
@@ -160,6 +161,14 @@ function draw(): void {
       ? `<span style="left:${n(spot.x)}px;top:${n(spot.y)}px;rotate:${n(spot.turn)}deg">${said}</span>`
       : '',
   });
+}
+
+/** Puts the words on the side where the shadow is not. */
+function keepInLight(left: boolean): void {
+  if (root.classList.contains('shadow-left') === left) return;
+  root.classList.toggle('shadow-left', left);
+  if (root.classList.contains('dragging') && !reducedMotion.matches)
+    lines.animate({ opacity: [0, 1] }, 400);
 }
 
 /** 0 in the first window, 1 where the writing is. */

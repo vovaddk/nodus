@@ -1,4 +1,13 @@
-import { dayOfYear, daysInYear, formatDate, fromDayOfYear, MONTHS } from '../core/clock.ts';
+import {
+  dayOfYear,
+  daysInYear,
+  formatDate,
+  fromDayOfYear,
+  MONTHS,
+  standardOffset,
+  zoneOffset,
+  type CivilDate,
+} from '../core/clock.ts';
 import type { Place } from '../core/config.ts';
 import type { Span, YearOfSun } from '../core/exposure.ts';
 import { zoneNoon } from '../core/exposure.ts';
@@ -54,22 +63,27 @@ export function equationMark(e: EquationYear, v: View): string {
   return dot(dayX(day, e.days.length) / EQ.w, (EQ.zero - e.days[day - 1]! * EQ.k) / EQ.h);
 }
 
+/** What summer time adds on a day. The picture leaves it out, or it would have a step twice a year. */
+const summer = (date: CivilDate, zone: string) =>
+  zoneOffset(zoneNoon(date, zone), zone) - standardOffset(date.year, zone);
+
 export function carpetMark(v: View): string {
+  const minutes = (v.civil.minutes - summer(v.civil, v.place.zone) + 1440) % 1440;
   const x = (dayOfYear(v.civil) - 0.5) / daysInYear(v.civil.year);
-  return `<span class="now-line" style="left:${n(x * 100)}%"></span>${dot(x, v.civil.minutes / 1440)}`;
+  return `<span class="now-line" style="left:${n(x * 100)}%"></span>${dot(x, minutes / 1440)}`;
 }
 
 /** Sun on the wall: a column for every day, midnight at the top and at the foot. */
 const CARPET = { w: 1095, h: 480 };
 
-export function carpetArt(year: YearOfSun): string {
+export function carpetArt(year: YearOfSun, zone: string): string {
   const w = CARPET.w / year.days.length;
   const k = CARPET.h / 1440;
-  const column = (i: number, { from, to }: Span) => {
+  const column = (i: number, { from, to }: Span, late: number) => {
     let d = '';
     for (const turn of [-1440, 0, 1440]) {
-      const a = Math.max(0, from + turn);
-      const b = Math.min(1440, to + turn);
+      const a = Math.max(0, from + turn - late);
+      const b = Math.min(1440, to + turn - late);
       if (b > a) d += `M${n(i * w)} ${n(a * k)}h${n(w + 0.3)}V${n(b * k)}h${n(-w - 0.3)}Z`;
     }
     return d;
@@ -77,8 +91,9 @@ export function carpetArt(year: YearOfSun): string {
   let day = '';
   let lit = '';
   year.days.forEach((d, i) => {
-    if (d.daylight) day += column(i, d.daylight);
-    for (const s of d.spans) lit += column(i, s);
+    const late = summer(d.date, zone);
+    if (d.daylight) day += column(i, d.daylight, late);
+    for (const s of d.spans) lit += column(i, s, late);
   });
   return `<rect class="s-night" width="${CARPET.w}" height="${CARPET.h}"/>${path('s-day', day)}${path('s-lit', lit)}`;
 }

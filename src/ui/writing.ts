@@ -66,7 +66,9 @@ function followScroll(): void {
 
   travel.to = ({ section, read }) => {
     const [a, b] = [starts[section + 1]!, starts[section + 2]!];
-    scrollTo({ top: a + (b - a) * read, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    // An hour before the first part leads to its beginning, with the drawing in full view.
+    const down = read === 0 ? innerHeight * 0.2 : (b - a) * read;
+    scrollTo({ top: a + down, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
     byId(SECTIONS[section]!).focus({ preventScroll: true });
   };
 }
