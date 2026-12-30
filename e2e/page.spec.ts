@@ -170,6 +170,31 @@ test.describe('the watch', () => {
     await expect(page).toHaveURL(/day=2027-02-11/);
   });
 
+  test('names the areas of the year, clear of one another', async ({ page }) => {
+    for (const time of ['12:00', '18:00', '23:00']) {
+      await open(page, `?at=kyiv&day=2027-05-12&time=${time}`);
+      await expect(page.locator('.areas .in-lit')).toHaveText('sun on this wall');
+      await expect(page.locator('.areas .in-night')).toHaveText('night');
+      await expect(page.locator('.now-word')).toHaveText('chosen moment');
+      const met = await page.evaluate(() => {
+        const words = [...document.querySelectorAll('.areas span, .now-word, .clock span')]
+          .filter((el) => el.getClientRects().length)
+          .map((el) => el.getBoundingClientRect());
+        return words.filter((p, i) =>
+          words.some(
+            (q, j) =>
+              i !== j &&
+              p.left < q.right &&
+              p.right > q.left &&
+              p.top < q.bottom &&
+              p.bottom > q.top,
+          ),
+        ).length;
+      });
+      expect(met, time).toBe(0);
+    }
+  });
+
   test('gives both charts as tables', async ({ page }) => {
     await open(page);
     await page.getByText('The curve as a table').click();

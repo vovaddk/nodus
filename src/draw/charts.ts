@@ -9,7 +9,7 @@ import {
   type CivilDate,
 } from '../core/clock.ts';
 import type { Place } from '../core/config.ts';
-import type { Span, YearOfSun } from '../core/exposure.ts';
+import type { LitDay, Span, YearOfSun } from '../core/exposure.ts';
 import { zoneNoon } from '../core/exposure.ts';
 import { sunDay } from '../core/solar.ts';
 import type { View } from '../core/view.ts';
@@ -67,11 +67,113 @@ export function equationMark(e: EquationYear, v: View): string {
 const summer = (date: CivilDate, zone: string) =>
   zoneOffset(zoneNoon(date, zone), zone) - standardOffset(date.year, zone);
 
-export function carpetMark(v: View): string {
+/** The moment of the page in the picture, both as shares of its width and height. */
+function placeOfMoment(v: View): { x: number; y: number } {
   const minutes = (v.civil.minutes - summer(v.civil, v.place.zone) + 1440) % 1440;
-  const x = (dayOfYear(v.civil) - 0.5) / daysInYear(v.civil.year);
-  return `<span class="now-line" style="left:${n(x * 100)}%"></span>${dot(x, minutes / 1440)}`;
+  return { x: (dayOfYear(v.civil) - 0.5) / daysInYear(v.civil.year), y: minutes / 1440 };
 }
+
+export function carpetMark(v: View, live: boolean): string {
+  const { x, y } = placeOfMoment(v);
+  // The word stands on the side with more room, in January clear of the hours at the edge.
+  const side = x > 0.5 ? `right:${n((1 - x) * 100)}%` : `left:max(${n(x * 100)}%, 3rem)`;
+  const word = live ? 'now' : 'chosen moment';
+  return `<span class="now-line" style="left:${n(x * 100)}%"></span>${dot(x, y)}<span class="now-word" style="${side};top:${n(y * 100)}%">${word}</span>`;
+}
+
+const cut = (a: readonly Span[], b: readonly Span[]): Span[] =>
+  a
+    .flatMap((p) => b.map((q) => ({ from: Math.max(p.from, q.from), to: Math.min(p.to, q.to) })))
+    .filter((s) => s.to > s.from);
+
+/** What is left of the day, midnight to midnight, without these stretches of it. */
+function rest(spans: readonly Span[]): Span[] {
+  let left: Span[] = [{ from: 0, to: 1440 }];
+  for (const s of spans)
+    left = cut(left, [
+      { from: 0, to: s.from },
+      { from: s.to, to: 1440 },
+    ]);
+  return left;
+}
+
+export type Area = 'lit' | 'shade' | 'night';
+
+/** The minutes of a day of the picture that belong to an area. */
+export function areaOf(day: LitDay, area: Area, zone: string): Span[] {
+  const late = summer(day.date, zone);
+  const turned = (spans: readonly Span[]) =>
+    cut(
+      spans.flatMap(({ from, to }) =>
+        [-1440, 0, 1440].map((t) => ({ from: from + t - late, to: to + t - late })),
+      ),
+      [{ from: 0, to: 1440 }],
+    );
+  if (area === 'lit') return turned(day.spans);
+  const light = day.daylight ? turned([day.daylight]) : [];
+  return area === 'night' ? rest(light) : cut(light, rest(turned(day.spans)));
+}
+
+/** `half` is half the length of the words in days, `least` the height in minutes that they need. */
+const NAMES: { area: Area; words: string; half: number; least: number }[] = [
+  { area: 'lit', words: 'sun on this wall', half: 62, least: 120 },
+  { area: 'shade', words: 'daylight, sun behind the wall', half: 40, least: 85 },
+  { area: 'night', words: 'night', half: 30, least: 120 },
+];
+
+export interface AreaName {
+  area: Area;
+  words: string;
+  /** Day of the year, from 0, and minute of the day in the middle of the words. */
+  day: number;
+  minute: number;
+}
+
+/** Where the picture is high enough for the name of each area; an area without room stays unnamed. */
+export function areaNames(year: YearOfSun, v: View): AreaName[] {
+  const { days } = year;
+  const mark = placeOfMoment(v);
+  return NAMES.flatMap(({ area, words, half, least }) => {
+    const spans = days.map((d, i) => (i % 5 ? [] : areaOf(d, area, v.place.zone)));
+    let best: AreaName | null = null;
+    let score = -500;
+    // Left of the middle, away from the hours at the edge and from the shadow of the page.
+    for (let day = 100; day <= 265; day += 5) {
+      let common: Span[] = [{ from: 0, to: 1440 }];
+      for (let i = day - half + (half % 5); i <= day + half; i += 5)
+        common = cut(common, spans[i]!);
+      for (const { from, to } of common) {
+        if (to - from < least) continue;
+        // In the middle of the area, or a little higher or lower to make room for the mark.
+        for (const share of [0.5, 0.3, 0.7]) {
+          const minute = from + (to - from) * share;
+          if (Math.min(minute - from, to - minute) < least / 2) continue;
+          const beside = Math.abs(mark.y * 1440 - minute) < 100;
+          const crossed = Math.abs(mark.x * days.length - day) < half;
+          const worth =
+            to -
+            from -
+            Math.abs(day - 150) * 1.2 -
+            Math.abs(share - 0.5) * 100 -
+            (beside ? 1000 : 0) -
+            (crossed ? 60 : 0);
+          if (worth <= score) continue;
+          score = worth;
+          best = { area, words, day, minute };
+        }
+      }
+    }
+    return best ? [best] : [];
+  });
+}
+
+export const carpetNames = (year: YearOfSun, v: View): string =>
+  areaNames(year, v)
+    .map(
+      ({ area, words, day, minute }) =>
+        `<span class="in-${area}" style="left:${n(((day + 0.5) / year.days.length) * 100)}%;top:${n((minute / 1440) * 100)}%">${words}</span>`,
+    )
+    .join('');
 
 /** Sun on the wall: a column for every day, midnight at the top and at the foot. */
 const CARPET = { w: 1095, h: 480 };

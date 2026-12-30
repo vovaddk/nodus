@@ -9,7 +9,7 @@ import { hourMarks, wallPlane, yearArcs } from '../src/core/dial.ts';
 import { litDay, nextLitDay, verdict, yearOfSun } from '../src/core/exposure.ts';
 import { townById } from '../src/core/towns.ts';
 import { compassPoint, face, formatCoordinates, nextShadow, view } from '../src/core/view.ts';
-import { equationYear } from '../src/draw/charts.ts';
+import { areaNames, areaOf, equationYear } from '../src/draw/charts.ts';
 
 const town = (id: string) => placeOf(townById(id)!);
 const south = { azimuth: 180, lean: 0 };
@@ -244,4 +244,40 @@ it('names directions and coordinates in words', () => {
     'west-southwest',
   ]);
   expect(formatCoordinates({ latitude: -33.868, longitude: -0.004 })).toBe('33.87° S, 0.00° W');
+});
+
+describe('the names in the picture of the year', () => {
+  const at = (id: string, azimuth: number, lean = 0) => {
+    const place = town(id);
+    const f = face(place, { azimuth, lean }, 'solar', 2027);
+    return { v: view(f, place, Date.UTC(2027, 4, 12, 11), 'solar'), place };
+  };
+
+  it.each([
+    ['kyiv', 180],
+    ['kyiv', 100],
+    ['kyiv', 260],
+    ['london', 0],
+    ['bergen', 150],
+    ['sydney', 0],
+    ['singapore', 90],
+  ])('stand inside their areas in %s, wall %d', (id, azimuth) => {
+    const { v, place } = at(id, azimuth);
+    const year = yearOfSun(v.plane, place, 2027);
+    const names = areaNames(year, v);
+    expect(names.map((x) => x.area)).toContain('night');
+    for (const { area, day, minute } of names)
+      for (const i of [day - 30, day, day + 30]) {
+        const inside = areaOf(year.days[i]!, area, place.zone).some(
+          (s) => s.from <= minute - 25 && s.to >= minute + 25,
+        );
+        expect(inside, `${area} on day ${i}`).toBe(true);
+      }
+  });
+
+  it('names all three areas for a south wall in Kyiv', () => {
+    const { v, place } = at('kyiv', 180);
+    const names = areaNames(yearOfSun(v.plane, place, 2027), v);
+    expect(names.map((x) => x.area)).toEqual(['lit', 'shade', 'night']);
+  });
 });

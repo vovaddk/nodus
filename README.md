@@ -61,7 +61,7 @@ The first window needs 16 kB of JavaScript (gzip). The rest, 73 kB with [GSAP](h
 
 ## Tested and not tested
 
-Tested: 264 unit tests, and 74 browser tests in Chromium at desktop and phone size. They cover dragging, the keyboard, the address, the files, reduced motion, no JavaScript, four widths from 320 pixels, and axe on every part of the page by day and at night.
+Tested: 272 unit tests, and 76 browser tests in Chromium at desktop and phone size. They cover dragging, the keyboard, the address, the files, reduced motion, no JavaScript, four widths from 320 pixels, and axe on every part of the page by day and at night.
 
 Not tested: Safari and Firefox, real phones, a real screen reader, and a real workshop. Nobody has cut a dial from these files yet, so check the drawing on paper first.
 

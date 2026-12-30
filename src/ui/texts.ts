@@ -16,6 +16,7 @@ import { compassPoint, face, formatCoordinates, type View } from '../core/view.t
 import {
   carpetArt,
   carpetMark,
+  carpetNames,
   equationArt,
   equationMark,
   equationRows,
@@ -143,6 +144,7 @@ function yearText(v: View, y: YearOfSun): Outputs {
     'year-text': text,
     'year-advice': adviceText(verdict(y), y, v),
     'year-art': carpetArt(y, v.place.zone),
+    'year-names': carpetNames(y, v),
     'year-rows': rows,
   };
 }
@@ -188,12 +190,12 @@ function night(v: View): Outputs {
 }
 
 /** What follows every small change. */
-export const quick = (v: View, e: EquationYear): Outputs => ({
+export const quick = (v: View, e: EquationYear, live = false): Outputs => ({
   ...rod(v),
   ...turn(v),
   ...watch(v, e),
   ...night(v),
-  'year-mark': carpetMark(v),
+  'year-mark': carpetMark(v, live),
 });
 
 /** What takes longer and can wait for a pause. */

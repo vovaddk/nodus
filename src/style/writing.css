@@ -297,10 +297,18 @@ section .loud {
   fill: none;
 }
 .s-day {
-  fill: color-mix(in srgb, var(--shade) 78%, var(--wall));
+  /* Not the shade of the page: that one is white while the sun is off the wall. */
+  fill: color-mix(in srgb, #e0aa86 78%, var(--wall));
 }
 .s-lit {
   fill: #fff6e6;
+}
+/* At night the areas stay dark enough for the light letters on them. */
+.night .s-day {
+  fill: color-mix(in srgb, #e0aa86 12%, var(--wall));
+}
+.night .s-lit {
+  fill: color-mix(in srgb, #fff6e6 28%, var(--wall));
 }
 .now-line {
   position: absolute;
@@ -325,6 +333,27 @@ section .loud {
 }
 .clock span:nth-child(3) {
   top: 75%;
+}
+/* The names of the areas, written on them. */
+.areas span,
+.now-word {
+  position: absolute;
+  font-size: 0.9375rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.areas span {
+  translate: -50% -50%;
+}
+.now-word {
+  margin-inline: 14px;
+  translate: 0 -50%;
+  font-weight: 600;
+}
+@media (max-width: 75rem) {
+  .areas .in-shade {
+    display: none;
+  }
 }
 #year .say {
   margin-top: 4rem;

@@ -261,10 +261,12 @@ export function startWriting(): void {
     const key = `${view.civil.year} ${view.place.zone}`;
     if (key !== year) equation = equationFor(view);
     year = key;
-    write(quick(view, equation!));
+    write(quick(view, equation!, shown.live));
     showFields(shown);
     const { wall, place, hours, finish, size, motto } = config;
-    const next = JSON.stringify([key, wall, place, hours, finish, size, motto]);
+    // The names in the picture of the year make room for the mark of the moment.
+    const mark = [dayNumber(view).day, Math.round(view.civil.minutes / 30)];
+    const next = JSON.stringify([key, wall, place, hours, finish, size, motto, mark]);
     if (next === slowKey) return;
     slowKey = next;
     clearTimeout(pause);
